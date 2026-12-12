@@ -1,17 +1,83 @@
-# flutter_taxi_fare_app
+# Taxi Fare Calculator (Flutter)
 
-A new Flutter project.
+แอปคำนวณค่าโดยสารแท็กซี่ จากดีไซน์ 4 หน้าจอ: Splash, หน้าหลัก, แจ้งเตือนกรอกไม่ครบ, แสดงผลลัพธ์
 
-## Getting Started
+## วิธีรัน
+1. แตกไฟล์ แล้วเปิดโฟลเดอร์ในเทอร์มินัล
+2. ถ้าโฟลเดอร์ยังไม่มี android/ ios/ ให้รัน: `flutter create . --project-name taxi_fare_app`
+   (คำสั่งนี้จะไม่ลบไฟล์ใน lib/ และ pubspec.yaml)
+3. `flutter pub get`
+4. `flutter run`
 
-This project is a starting point for a Flutter application.
+## การเชื่อมต่อระหว่างหน้า/ปุ่ม
+- Splash (3 วินาที) -> หน้าคำนวณ (pushReplacement)
+- ปุ่ม "คำนวณค่าโดยสาร": ตรวจช่องกรอก -> ถ้าไม่ครบแสดงแถบแดง, ถ้าครบแสดงราคาในการ์ด
+- ปุ่ม "ยกเลิก": ล้างช่องกรอก และรีเซ็ตราคาเป็น 0.00
+- กด Done บนคีย์บอร์ดช่องสุดท้าย = คำนวณ
 
-A few resources to get you started if this is your first Flutter project:
+## สูตรคำนวณค่าโดยสาร
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+คำนวณแบบแท็กซี่มิเตอร์ โดยคิดค่าระยะทางแบบขั้นบันได (คิดเฉพาะส่วนที่เกินในแต่ละช่วงด้วยอัตราของช่วงนั้น) แล้วบวกค่ารถติด
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+**สูตรรวม**
+
+ค่าโดยสาร = ค่าระยะทาง + (3 x เวลารถติดเป็นนาที)
+
+กำหนดให้ d = ระยะทาง (กิโลเมตร)
+
+### อัตราค่าโดยสาร
+
+| ช่วงระยะทาง | อัตรา |
+|---|---|
+| กิโลเมตรแรก | 35 บาท (เหมาจ่าย) |
+| กิโลเมตรที่ 2-10 | กิโลเมตรละ 6.50 บาท |
+| กิโลเมตรที่ 10-20 | กิโลเมตรละ 7.00 บาท |
+| กิโลเมตรที่ 20-40 | กิโลเมตรละ 8.00 บาท |
+| กิโลเมตรที่ 40-60 | กิโลเมตรละ 8.50 บาท |
+| กิโลเมตรที่ 60-80 | กิโลเมตรละ 9.00 บาท |
+| เกิน 80 กิโลเมตร | กิโลเมตรละ 10.50 บาท |
+| รถติด | นาทีละ 3.00 บาท |
+
+### สูตรค่าระยะทางแต่ละช่วง
+
+| ช่วงระยะทาง (d) | ค่าระยะทาง (บาท) |
+|---|---|
+| d <= 1 | 35 |
+| 1 < d <= 10 | 35 + 6.50 x (d - 1) |
+| 10 < d <= 20 | 93.50 + 7.00 x (d - 10) |
+| 20 < d <= 40 | 163.50 + 8.00 x (d - 20) |
+| 40 < d <= 60 | 323.50 + 8.50 x (d - 40) |
+| 60 < d <= 80 | 493.50 + 9.00 x (d - 60) |
+| d > 80 | 673.50 + 10.50 x (d - 80) |
+
+ค่าคงที่ในแต่ละแถวคือค่าสะสมของช่วงก่อนหน้า เช่น 93.50 = 35 + (6.50 x 9)
+
+### ตัวอย่างการคำนวณ
+
+ระยะทาง 25 กิโลเมตร, รถติด 7 นาที
+
+- ค่าระยะทาง = 163.50 + 8.00 x (25 - 20) = 203.50 บาท
+- ค่ารถติด = 3 x 7 = 21.00 บาท
+- รวม = **224.50 บาท**
+
+โค้ดที่เกี่ยวข้อง: `lib/services/fare_calculator.dart`
+
+## Screenshots
+
+<kbd>
+   <img width="300"  alt="localhost_7777_(iPhone 16 Pro Max)" src="https://github.com/user-attachments/assets/c45643b7-8936-45b0-aaa5-eecab6ea29c4" />
+</kbd>
+&nbsp; &nbsp; &nbsp; &nbsp;
+<kbd>
+   <img width="300"  alt="localhost_7777_(iPhone 16 Pro Max) (1)" src="https://github.com/user-attachments/assets/15d4f157-be3a-460c-8bb9-8a6af954c2e8" />
+</kbd>
+
+<br><br>
+
+<kbd>
+   <img width="300"  alt="localhost_7777_(iPhone 16 Pro Max) (2)" src="https://github.com/user-attachments/assets/33c7a1c9-4281-44c1-b746-c19b1cba7573" />
+</kbd>
+&nbsp; &nbsp; &nbsp; &nbsp;
+<kbd>
+   <img width="300"  alt="localhost_7777_(iPhone 16 Pro Max) (3)" src="https://github.com/user-attachments/assets/405a4e2f-09d2-40a0-97d2-0e803b7abd2f" />
+</kbd>
